@@ -25,18 +25,15 @@
             }
             else return false;
         }
-        
         public void MonthlyExpenses()
         {
             Players.ForEach(player => player.MonthlyExpenses());
             this.PlayerBankruptCheck();
         }
-
         public void Auction()
         {
             AuctionInfo = Market.Auction(PlayersCount);
         }
-
         public void MaterialAuction()
         {
             BankerMaterialAuctionNotify?.Invoke(this, new BankerEventArgs(this));
@@ -72,13 +69,11 @@
                 });
             this.PlayerBankruptCheck();
         }
-
         public void Production()
         {
             Players.ForEach(player => player.Production());
             this.PlayerBankruptCheck();
         }
-
         public void ProductAuction()
         {
             BankerProductAuctionNotify?.Invoke(this, new BankerEventArgs(this));
@@ -114,13 +109,11 @@
                 });
             this.PlayerBankruptCheck();
         }
-
         public void PaymentCreditRate()
         {
             Players.ForEach(player => player.PaymentCreditRate());
             this.PlayerBankruptCheck();
         }
-
         public void PaymentCredit()
         {
             Players.ForEach(player => player.PaymentCredit());

@@ -1,9 +1,12 @@
 <Solution>
   <Project Path="Client/Client.csproj" Id="72a3defd-4a61-42e2-94e0-43e0298f8798" />
+  <Project Path="ManagementGameClient/ManagementGameClient.csproj" Id="b85b47d3-7192-48de-838a-cae362b084c8" />
   <Project Path="ManagementGameConsole/ManagementGameConsole.csproj" Id="ea7a9d32-c876-4948-b840-b52c119bd53d" />
   <Project Path="ManagementGameCore/ManagementGameCore.csproj" />
+  <Project Path="ManagementGameLibrary/ManagementGameLibrary.csproj" Id="1273a566-e683-4fd4-bc33-3c51498f287c" />
   <Project Path="ManagementGameMSTest/ManagementGameMSTest.csproj" Id="f9d3024a-5464-4e48-b611-70737ef2de1f" />
   <Project Path="ManagementGameNUnit/ManagementGameNUnit.csproj" Id="7fac9695-4831-436d-994a-1c1a3335aa7c" />
+  <Project Path="ManagementGameServer/ManagementGameServer.csproj" Id="2337ebbe-2f22-4381-8b6e-9a18c8897ddf" />
   <Project Path="ManagementGameSpectreConoleApp/ManagementGameSpectreConoleApp.csproj" Id="1590f083-7a0c-424e-9fef-e9c4b89571f0" />
   <Project Path="ManagementGameXUnit/ManagementGameXUnit.csproj" Id="cfcb60aa-1707-4978-a36b-54bf8de0264a" />
   <Project Path="Server/Server.csproj" Id="06105c40-50d8-48dd-b6ab-3ef8923eeac8" />

@@ -8,8 +8,6 @@ namespace ManagementGameCore
 {
     public class Player
     {
-        public Guid Id { get; private set; } = Guid.NewGuid();
-
         private AuctionPair auctionPair;
         public string Name { get; private set; } = null!;
         public List<Factory> Factories { private set; get; } = null!;
@@ -80,7 +78,6 @@ namespace ManagementGameCore
 
             return Account;
         }
-
         public void ReadMaterialInfo(int count, int price)
         {
             auctionPair = new AuctionPair(count, new Money(price, 0));
