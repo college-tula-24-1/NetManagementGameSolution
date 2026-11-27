@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Microsoft.Extensions.Configuration;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -8,6 +9,23 @@ namespace ManagementGameLibrary
     {
         public DiscoverySettings DiscoverySettings { get; set; } = new();
         public GameSettings GameSettings {  get; set; } = new();
+
+        public static ConfigRoot Instance
+        {
+            get
+            {
+                ConfigRoot config = new ConfigurationBuilder()
+                 .SetBasePath(Directory.GetCurrentDirectory())
+                 .AddJsonFile("appsettings.json", false, true)
+                 .Build()
+                 .Get<ConfigRoot>()!;
+
+                if (config is null)
+                    throw new FileNotFoundException("appsettings.json");
+
+                return config;
+            }
+        }
     }
     public class DiscoverySettings
     {

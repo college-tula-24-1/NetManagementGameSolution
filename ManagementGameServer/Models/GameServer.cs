@@ -17,14 +17,7 @@ namespace ManagementGameServer.Models
 
         public GameServer()
         {
-            config = new ConfigurationBuilder()
-                 .SetBasePath(Directory.GetCurrentDirectory())
-                 .AddJsonFile("appsettings.json", false, true)
-                 .Build()
-                 .Get<ConfigRoot>()!;
-
-            if (config is null)
-                throw new FileNotFoundException("appsettings.json");
+            config = ConfigRoot.Instance;
 
             listener = new(IPAddress.Any, config.DiscoverySettings.TcpPort);
         }
@@ -39,15 +32,15 @@ namespace ManagementGameServer.Models
             _ = Task.Run(() => DiscoveryListenerAsync(token), token);
 
             listener.Start();
-            AnsiConsole.MarkupLine($"[red]Game Banker (TCP)[/] accepts connections at port [green]{config.DiscoverySettings.TcpPort}[/]");
+            AnsiConsole.MarkupLine($"[red](TCP) Game Server[/] waiting accepts at port [green]{config.DiscoverySettings.TcpPort}[/]");
 
             var startPoint = DateTime.Now;
 
             while (true)
             {
                 var client = await listener.AcceptTcpClientAsync();
-                AnsiConsole.MarkupLine($"[red]Game Client[/] connecting from [green]{client.Client.RemoteEndPoint}[/]");
-                clients.Add( client );
+                AnsiConsole.MarkupLine($"(TCP) [red]Game Client[/] connecting from [blue]{client.Client.RemoteEndPoint}[/]");
+                clients.Add(client);
 
                 if(clients.Count >= config.GameSettings.MaxPlayerCount)
                 {
@@ -55,12 +48,12 @@ namespace ManagementGameServer.Models
                     break;
                 }
 
-                var duration = startPoint - DateTime.Now;
-                if(duration.Seconds > config.DiscoverySettings.DiscoveryTimeout)
-                {
-                    tokenSource.Cancel();
-                    break;
-                }
+                //var duration = startPoint - DateTime.Now;
+                //if(duration.Seconds > config.DiscoverySettings.DiscoveryTimeout)
+                //{
+                //    tokenSource.Cancel();
+                //    break;
+                //}
             }
 
             return clients;

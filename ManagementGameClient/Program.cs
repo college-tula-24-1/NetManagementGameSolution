@@ -1,1 +1,4 @@
-﻿Console.WriteLine("Hello, World!");
+﻿using ManagementGameClient.Models;
+
+GameClient gameClient = new();
+await gameClient.ConnectionGameServerAsync();
