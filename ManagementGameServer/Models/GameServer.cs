@@ -36,17 +36,25 @@ namespace ManagementGameServer.Models
 
             var startPoint = DateTime.Now;
 
-            while (true)
-            {
-                var client = await listener.AcceptTcpClientAsync();
-                AnsiConsole.MarkupLine($"(TCP) [red]Game Client[/] connecting from [blue]{client.Client.RemoteEndPoint}[/]");
-                clients.Add(client);
+            CancellationToken listenerToken = default;
+            using var cts = CancellationTokenSource.CreateLinkedTokenSource(listenerToken);
+            cts.CancelAfter(config.DiscoverySettings.DiscoveryTimeout);
 
-                if(clients.Count >= config.GameSettings.MaxPlayerCount)
+            while (!cts.IsCancellationRequested)
+            {
+                if(listener.Pending())
                 {
-                    tokenSource.Cancel();
-                    break;
+                    var client = await listener.AcceptTcpClientAsync();
+                    AnsiConsole.MarkupLine($"(TCP) [red]Game Client[/] connecting from [blue]{client.Client.RemoteEndPoint}[/]");
+                    clients.Add(client);
+
+                    if (clients.Count >= config.GameSettings.MaxPlayerCount)
+                    {
+                        tokenSource.Cancel();
+                        break;
+                    }
                 }
+                
 
                 //var duration = startPoint - DateTime.Now;
                 //if(duration.Seconds > config.DiscoverySettings.DiscoveryTimeout)
