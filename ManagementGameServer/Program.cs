@@ -3,7 +3,7 @@ using ManagementGameServer.Models;
 using Microsoft.Extensions.Configuration;
 
 
-GameServer gameServer = new GameServer();
-var clients = await gameServer.DiscoveryAndConnectionAsync();
+GameBanker gameBanker = new GameBanker();
+var result = await gameBanker.SetupAsync();
 
 

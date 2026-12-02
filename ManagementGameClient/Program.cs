@@ -1,4 +1,5 @@
 ﻿using ManagementGameClient.Models;
 
-GameClient gameClient = new();
-await gameClient.ConnectionGameServerAsync();
+GamePlayer gamePlayer = new();
+await gamePlayer.Setup();
+gamePlayer.GameLoop();

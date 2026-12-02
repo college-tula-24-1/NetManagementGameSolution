@@ -4,18 +4,20 @@ using System;
 using System.Collections.Generic;
 using System.Net;
 using System.Net.Sockets;
+using System.Reflection.PortableExecutable;
 using System.Text;
+using System.Text.Json;
 
 namespace ManagementGameClient.Models
 {
     public class GameClient
     {
         TcpClient client;
-        StreamWriter writer;
-        StreamReader reader;
+        public StreamWriter Writer { get; set; }
+        public StreamReader Reader { get; set; }
         ConfigRoot config = ConfigRoot.Instance;
 
-        public async Task<IPEndPoint> DiscoveryServerAsync()
+        public IPEndPoint? DiscoveryServer()
         {
             int timeout = config.DiscoverySettings.DiscoveryTimeout;
             CancellationToken cancellationToken = default;
@@ -35,7 +37,7 @@ namespace ManagementGameClient.Models
                     = Encoding.UTF8.GetBytes(config.DiscoverySettings
                                                    .DiscoveryClientMessage);
 
-                await discoveryClient.SendAsync(
+                discoveryClient.Send(
                         discoveryRequest,
                         discoveryRequest.Length,
                         broadcastEndPoint);
@@ -47,7 +49,7 @@ namespace ManagementGameClient.Models
                     var serverResponse = discoveryClient.ReceiveAsync();
 
                     var delayTask = Task.Delay(timeout, cts.Token);
-                    var completed = await Task.WhenAny(serverResponse, delayTask);
+                    var completed = Task.WhenAny(serverResponse, delayTask);
                     if(completed == delayTask || cts.IsCancellationRequested)
                     {
                         cts.Cancel();
@@ -69,21 +71,47 @@ namespace ManagementGameClient.Models
             return null;
         }
 
-        public async Task ConnectionGameServerAsync()
+        public bool ConnectionGameServer()
         {
-            IPEndPoint serverEndPoint = await DiscoveryServerAsync();
-            if (serverEndPoint is null) return;
+            IPEndPoint? serverEndPoint = DiscoveryServer();
+            if (serverEndPoint is null) return false;
 
-            using (this.client = new())
+            this.client = new();
+            try
             {
                 client.Connect(serverEndPoint.Address, config.DiscoverySettings.TcpPort);
                 AnsiConsole.MarkupLine($"(TCP) We connected!");
-                using (NetworkStream stream = client.GetStream())
-                {
-                    writer = new StreamWriter(stream);
-                    reader = new StreamReader(stream);
-                }
+
+                Writer = new StreamWriter(client.GetStream());
+                Reader = new StreamReader(client.GetStream());
+
+            }
+            catch(Exception ex)
+            {
+                AnsiConsole.MarkupLine($"[red](TCP) Error: [/]{ex.Message}");
+                client?.Dispose();
+                return false;
+            }
+
+            return true;
+        }
+
+        public async Task WriteMessageAsync(GameMessage message)
+        {
+            await Writer.WriteAsync(JsonSerializer.Serialize(message));
+            await Writer.FlushAsync();
+        }
+
+        public async Task<GameMessage> ReadMessageAsync()
+        {
+            while (true)
+            {
+                var message = await Reader.ReadToEndAsync();
+
+                if (message is not null)
+                    return JsonSerializer.Deserialize<GameMessage>(message)!;
             }
         }
+
     }
 }

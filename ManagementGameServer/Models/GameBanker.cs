@@ -12,20 +12,25 @@ namespace ManagementGameServer.Models
 {
     public class GameBanker
     {
-        Banker banker = new();
-        List<GamePlayer> players = new();
-        GameServer gameServer = new();
+        // Гейм менеджер
+        Banker banker = new(); 
 
-        public async Task<bool> Setup()
+        // Список сетевых игроков
+        List<GamePlayer> players = new();
+
+        // Сетевой менеджер
+        GameServer gameServer = new(); 
+
+        public async Task<bool> SetupAsync()
         {
             var clients = gameServer.DiscoveryAndConnectionAsync();
 
-            if (clients == null || clients.Result.Count < 2)
+            if (clients == null) // || clients.Count < 2)
                 return false;
 
             foreach (var client in clients.Result)
             {
-                var playerName = gameServer.ReceiveMessageAsync(client).Result;
+                var playerName = await gameServer.ReceiveMessageAsync(client);
                 if (playerName is null || playerName.Code != GameMessageCode.PlayerName)
                 {
                     client.Close();
@@ -34,6 +39,17 @@ namespace ManagementGameServer.Models
 
                 players.Add(new GamePlayer(new Player(playerName.Message), client));
             }
+
+            //if (players.Count < 2)
+            //    return false;
+
+            var playersTable = new Table()
+                                    .AddColumns("Name", "EndPoint");
+            foreach (var player in players)
+            {
+                playersTable.AddRow(player.Player.Name, player.Client.Client.RemoteEndPoint.ToString());  
+            }
+            AnsiConsole.Write(playersTable);
 
             return true;
         }

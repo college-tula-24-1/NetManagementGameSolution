@@ -46,24 +46,21 @@ namespace ManagementGameServer.Models
                 {
                     var client = await listener.AcceptTcpClientAsync();
                     AnsiConsole.MarkupLine($"(TCP) [red]Game Client[/] connecting from [blue]{client.Client.RemoteEndPoint}[/]");
-                    clients.Add(client);
+                    //clients.Add(client);
+
+                    var reader = new StreamReader(client.GetStream());
+                    var name = await reader.ReadToEndAsync();
+                    AnsiConsole.MarkupLine($"Client name: {name}");
+                    
 
                     if (clients.Count >= config.GameSettings.MaxPlayerCount)
                     {
                         tokenSource.Cancel();
                         break;
                     }
-                }
-                
+                }              
 
-                //var duration = startPoint - DateTime.Now;
-                //if(duration.Seconds > config.DiscoverySettings.DiscoveryTimeout)
-                //{
-                //    tokenSource.Cancel();
-                //    break;
-                //}
             }
-
             return clients;
         }
         public async Task DiscoveryListenerAsync(CancellationToken token)
@@ -97,13 +94,11 @@ namespace ManagementGameServer.Models
         {
             StreamReader reader = new(client.GetStream());
 
-            while(true)
-            {
-                var message = await reader.ReadToEndAsync();
+                var message = await reader.ReadLineAsync();
 
-                if(message is not null)
+//                if(message is not null)
                     return JsonSerializer.Deserialize<GameMessage>(message);
-            }
+
         }
     }
 }
