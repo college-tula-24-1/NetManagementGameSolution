@@ -31,13 +31,14 @@ namespace ManagementGameLibrary
     {
         public int TcpPort { get; set; }
         public int DiscoveryPort { get; set; }
-        public string GameServerMessage { get; set; } = string.Empty;
+        public string DiscoveryServerMessage { get; set; } = string.Empty;
         public string DiscoveryClientMessage { get; set; } = string.Empty;
         public int DiscoveryTimeout { get; set; }
     }
 
     public class GameSettings
     {
+        public string GameServerMessage { get; set; } = string.Empty;
         public int MaxPlayerCount { get; set; }
     }
 

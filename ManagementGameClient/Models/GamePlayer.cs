@@ -4,6 +4,7 @@ using Spectre.Console;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Text.Json;
 
 namespace ManagementGameClient.Models
 {
@@ -12,7 +13,7 @@ namespace ManagementGameClient.Models
         GameClient client = new();
         Player? player;
 
-        public async Task Setup()
+        public async Task SetupAsync()
         {
             bool resultOk = client.ConnectionGameServer();
             if(!resultOk)
@@ -28,7 +29,19 @@ namespace ManagementGameClient.Models
                 Code = GameMessageCode.PlayerName,
                 Message = name
             };
-            await client.WriteMessageAsync(message);
+            //await client.WriteMessageAsync(message);
+
+            string? messageGameServer = null;
+
+            while (true)
+            {
+                messageGameServer = await client.Reader.ReadLineAsync();
+                if (!String.IsNullOrEmpty(messageGameServer))
+                    break;
+            }
+            AnsiConsole.MarkupLine($"{messageGameServer}");
+            await client.Writer.WriteLineAsync(JsonSerializer.Serialize<GameMessage>(message));
+            await client.Writer.FlushAsync();
         }
 
         public void GameLoop()

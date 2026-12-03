@@ -58,7 +58,7 @@ namespace ManagementGameClient.Models
 
                     AnsiConsole.MarkupLine($"(UDP) Server {serverResponse.Result.RemoteEndPoint} answer");
                     string serverMessage = Encoding.UTF8.GetString(serverResponse.Result.Buffer);
-                    if (serverMessage == config.DiscoverySettings.GameServerMessage)
+                    if (serverMessage == config.DiscoverySettings.DiscoveryServerMessage)
                         return serverResponse.Result.RemoteEndPoint;
 
                 }

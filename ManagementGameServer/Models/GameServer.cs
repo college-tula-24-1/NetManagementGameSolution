@@ -13,32 +13,32 @@ namespace ManagementGameServer.Models
     public class GameServer
     {
         TcpListener listener;
-        ConfigRoot config;
+        public ConfigRoot Config { get; private set; }
 
         public GameServer()
         {
-            config = ConfigRoot.Instance;
+            Config = ConfigRoot.Instance;
 
-            listener = new(IPAddress.Any, config.DiscoverySettings.TcpPort);
+            listener = new(IPAddress.Any, Config.DiscoverySettings.TcpPort);
         }
 
         public async Task<List<TcpClient>> DiscoveryAndConnectionAsync()
         {
             List<TcpClient> clients = new();
 
-            CancellationTokenSource tokenSource = new();
-            CancellationToken token = tokenSource.Token;
+            CancellationTokenSource tokenDiscoverySource = new();
+            CancellationToken tokenDiscovery = tokenDiscoverySource.Token;
 
-            _ = Task.Run(() => DiscoveryListenerAsync(token), token);
+            _ = Task.Run(() => DiscoveryListenerAsync(tokenDiscovery), tokenDiscovery);
 
             listener.Start();
-            AnsiConsole.MarkupLine($"[red](TCP) Game Server[/] waiting accepts at port [green]{config.DiscoverySettings.TcpPort}[/]");
+            AnsiConsole.MarkupLine($"[red](TCP) Game Server[/] waiting accepts at port [green]{Config.DiscoverySettings.TcpPort}[/]");
 
             var startPoint = DateTime.Now;
 
-            CancellationToken listenerToken = default;
-            using var cts = CancellationTokenSource.CreateLinkedTokenSource(listenerToken);
-            cts.CancelAfter(config.DiscoverySettings.DiscoveryTimeout);
+            CancellationToken tokenListener = default;
+            using var cts = CancellationTokenSource.CreateLinkedTokenSource(tokenListener);
+            cts.CancelAfter(Config.DiscoverySettings.DiscoveryTimeout);
 
             while (!cts.IsCancellationRequested)
             {
@@ -46,16 +46,11 @@ namespace ManagementGameServer.Models
                 {
                     var client = await listener.AcceptTcpClientAsync();
                     AnsiConsole.MarkupLine($"(TCP) [red]Game Client[/] connecting from [blue]{client.Client.RemoteEndPoint}[/]");
-                    //clients.Add(client);
+                    clients.Add(client);
 
-                    var reader = new StreamReader(client.GetStream());
-                    var name = await reader.ReadToEndAsync();
-                    AnsiConsole.MarkupLine($"Client name: {name}");
-                    
-
-                    if (clients.Count >= config.GameSettings.MaxPlayerCount)
+                    if (clients.Count >= Config.GameSettings.MaxPlayerCount)
                     {
-                        tokenSource.Cancel();
+                        tokenDiscoverySource.Cancel();
                         break;
                     }
                 }              
@@ -65,9 +60,9 @@ namespace ManagementGameServer.Models
         }
         public async Task DiscoveryListenerAsync(CancellationToken token)
         {
-            var discoveryPort = config.DiscoverySettings.DiscoveryPort;
+            var discoveryPort = Config.DiscoverySettings.DiscoveryPort;
             using UdpClient discoveryListener = new(discoveryPort);
-            AnsiConsole.MarkupLine($"[red]Discovery Listener (UDP)[/] started at port [green]{discoveryPort}[/]");
+            AnsiConsole.MarkupLine($"(UDP) [red]Discovery Listener[/] started at port [green]{discoveryPort}[/]");
 
             while (true)
             {
@@ -76,29 +71,31 @@ namespace ManagementGameServer.Models
 
                 var result = await discoveryListener.ReceiveAsync();
                 string clientMessage = Encoding.UTF8.GetString(result.Buffer);
-                if (clientMessage == config.DiscoverySettings.DiscoveryClientMessage)
+                if (clientMessage == Config.DiscoverySettings.DiscoveryClientMessage)
                 {
                     AnsiConsole.MarkupLine($"[red]Discovery Client[/] requesting a connection from address [green]{result.RemoteEndPoint.Address}[/]");
-                    var response = Encoding.UTF8.GetBytes(config.DiscoverySettings.GameServerMessage);
+                    var response = Encoding.UTF8.GetBytes(Config.DiscoverySettings.DiscoveryServerMessage);
                     await discoveryListener.SendAsync(response, response.Length, result.RemoteEndPoint);
                 }
             }
+
+            AnsiConsole.MarkupLine($"(UDP) [red]Discovery Listener[/] finished at port [green]{discoveryPort}[/]");
         }
         public async Task SendMessageAsync(TcpClient client, GameMessage message)
         {
             StreamWriter writer = new(client.GetStream());
-            await writer.WriteAsync(JsonSerializer.Serialize<GameMessage>(message));
+            await writer.WriteLineAsync(JsonSerializer.Serialize<GameMessage>(message));
             await writer.FlushAsync();
         }
-        public async Task<GameMessage> ReceiveMessageAsync(TcpClient client)
+        public async Task<GameMessage?> ReceiveMessageAsync(TcpClient client)
         {
             StreamReader reader = new(client.GetStream());
+            var message = await reader.ReadLineAsync();
 
-                var message = await reader.ReadLineAsync();
-
-//                if(message is not null)
-                    return JsonSerializer.Deserialize<GameMessage>(message);
-
+            if(message is not null)
+                return JsonSerializer.Deserialize<GameMessage>(message);
+            
+            return null;
         }
     }
 }

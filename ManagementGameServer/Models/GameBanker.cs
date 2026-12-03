@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
+using System.Text.Json;
 
 namespace ManagementGameServer.Models
 {
@@ -23,14 +24,22 @@ namespace ManagementGameServer.Models
 
         public async Task<bool> SetupAsync()
         {
-            var clients = gameServer.DiscoveryAndConnectionAsync();
+            var clients = await gameServer.DiscoveryAndConnectionAsync();
 
             if (clients == null) // || clients.Count < 2)
                 return false;
 
-            foreach (var client in clients.Result)
+            foreach (var client in clients)
             {
-                var playerName = await gameServer.ReceiveMessageAsync(client);
+                var writer = new StreamWriter(client.GetStream());
+
+                await writer.WriteLineAsync(gameServer.Config.GameSettings.GameServerMessage);
+                await writer.FlushAsync();
+
+                var reader = new StreamReader(client.GetStream());
+                var playerNameJson = await reader.ReadLineAsync();
+                var playerName = JsonSerializer.Deserialize<GameMessage>(playerNameJson);
+
                 if (playerName is null || playerName.Code != GameMessageCode.PlayerName)
                 {
                     client.Close();
