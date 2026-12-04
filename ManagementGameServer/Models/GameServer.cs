@@ -81,19 +81,34 @@ namespace ManagementGameServer.Models
 
             AnsiConsole.MarkupLine($"(UDP) [red]Discovery Listener[/] finished at port [green]{discoveryPort}[/]");
         }
-        public async Task SendMessageAsync(TcpClient client, GameMessage message)
+        public async Task WriteMessageAsync(TcpClient client, GameMessage message)
         {
-            StreamWriter writer = new(client.GetStream());
-            await writer.WriteLineAsync(JsonSerializer.Serialize<GameMessage>(message));
-            await writer.FlushAsync();
+            try
+            {
+                StreamWriter writer = new(client.GetStream());
+                await writer.WriteLineAsync(JsonSerializer.Serialize<GameMessage>(message));
+                await writer.FlushAsync();
+            }
+            catch(Exception ex)
+            {
+                AnsiConsole.MarkupLine($"[red]Client error:[/] {ex.Message}");
+            }
+            
         }
-        public async Task<GameMessage?> ReceiveMessageAsync(TcpClient client)
+        public async Task<GameMessage?> ReadMessageAsync(TcpClient client)
         {
-            StreamReader reader = new(client.GetStream());
-            var message = await reader.ReadLineAsync();
+            try
+            {
+                StreamReader reader = new(client.GetStream());
+                var message = await reader.ReadLineAsync();
 
-            if(message is not null)
-                return JsonSerializer.Deserialize<GameMessage>(message);
+                if (message is not null)
+                    return JsonSerializer.Deserialize<GameMessage>(message);
+            }
+            catch(Exception ex)
+            {
+                AnsiConsole.MarkupLine($"[red]Client error:[/] {ex.Message}");
+            }
             
             return null;
         }

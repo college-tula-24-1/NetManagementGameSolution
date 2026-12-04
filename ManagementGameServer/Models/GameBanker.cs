@@ -32,13 +32,10 @@ namespace ManagementGameServer.Models
             foreach (var client in clients)
             {
                 var writer = new StreamWriter(client.GetStream());
-
                 await writer.WriteLineAsync(gameServer.Config.GameSettings.GameServerMessage);
                 await writer.FlushAsync();
 
-                var reader = new StreamReader(client.GetStream());
-                var playerNameJson = await reader.ReadLineAsync();
-                var playerName = JsonSerializer.Deserialize<GameMessage>(playerNameJson);
+                var playerName = await gameServer.ReadMessageAsync(client);
 
                 if (playerName is null || playerName.Code != GameMessageCode.PlayerName)
                 {
@@ -46,7 +43,9 @@ namespace ManagementGameServer.Models
                     continue;
                 }
 
-                players.Add(new GamePlayer(new Player(playerName.Message), client));
+                var player = new Player(playerName.Message);
+                banker.AddPlayer(player);
+                players.Add(new GamePlayer(player, client));
             }
 
             //if (players.Count < 2)
@@ -59,12 +58,38 @@ namespace ManagementGameServer.Models
                 playersTable.AddRow(player.Player.Name, player.Client.Client.RemoteEndPoint.ToString());  
             }
             AnsiConsole.Write(playersTable);
+            AnsiConsole.WriteLine();
 
             return true;
         }
 
-        
+        public void RunPlayers()
+        {
+            foreach (var player in players)
+                Task.Run(player.Process);
+        }
 
-        
+        public async Task Process()
+        {
+            try
+            {
+                while(true)
+                {
+                    banker.Round++;
+                    GameMessage message = new(GameMessageCode.Round, banker.Round.ToString());
+                    await BroadcastMessageAsync(message);
+                }
+            }
+            catch(Exception ex)
+            {
+                AnsiConsole.MarkupLine($"[red]Exception:[/] {ex.Message}");
+            }
+        }
+
+        protected async Task BroadcastMessageAsync(GameMessage message)
+        {
+            foreach (var player in players)
+                await gameServer.WriteMessageAsync(player.Client, message);
+        }
     }
 }

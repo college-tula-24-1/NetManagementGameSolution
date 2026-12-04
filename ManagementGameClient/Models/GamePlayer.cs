@@ -46,9 +46,16 @@ namespace ManagementGameClient.Models
 
         public void GameLoop()
         {
-            while(true)
+            try
             {
+                while (true)
+                {
 
+                }
+            }
+            catch(Exception ex)
+            {
+                AnsiConsole.MarkupLine($"[red]Exception:[/] {ex.Message}");
             }
         }
     }

@@ -3,7 +3,7 @@
     public class Banker
     {
         readonly int maxPlayersCount = 2;
-        int round = 0;
+        //int round = 0;
 
         public List<Player> Players { get; private set; } = new();
         public Market Market { get; private set; } = new();
@@ -13,9 +13,8 @@
 
         public int MaxPlayersCount => maxPlayersCount;
         public int PlayersCount => Players.Count;
-        public int Round => round;
-        public int Dealer => round % maxPlayersCount;
-
+        public int Round { get; set; } = 0;
+        public int Dealer => Round % maxPlayersCount;
         public bool AddPlayer(Player player)
         {
             if (Players.Count < maxPlayersCount)
@@ -119,13 +118,11 @@
             Players.ForEach(player => player.PaymentCredit());
             this.PlayerBankruptCheck();
         }
-
         public void TakeCreadit()
         {
             Players.ForEach(player => player.TakeCredit());
             this.PlayerBankruptCheck();
         }
-
         public void FactoriesServices()
         {
             Players.ForEach(player => FactoriesServices());
@@ -144,10 +141,9 @@
                              .ToList();
         }
 
-
         public void GameRound()
         {
-            round++;
+            Round++;
             MonthlyExpenses();
 
             Auction();

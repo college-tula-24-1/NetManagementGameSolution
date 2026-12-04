@@ -1,4 +1,5 @@
 ﻿using ManagementGameCore;
+using Spectre.Console;
 using System;
 using System.Collections.Generic;
 using System.Net.Sockets;
@@ -8,15 +9,28 @@ namespace ManagementGameServer.Models
 {
     public class GamePlayer
     {
-        public Guid Id { get; private set; }
         public Player Player { get; set; }
         public TcpClient Client { get; set; }
 
         public GamePlayer(Player player, TcpClient client)
         {
-            Id = Guid.NewGuid();
             Player = player;
             Client = client;
+        }
+
+        public async Task Process()
+        {
+            try
+            {
+                while(true)
+                {
+
+                }
+            }
+            catch(Exception ex)
+            {
+                AnsiConsole.MarkupLine($"[red]Exception:[/] {ex.Message}");
+            }
         }
     }
 }
