@@ -160,7 +160,6 @@
 
     }
 
-
     public class BankerEventArgs : EventArgs
     {
         Banker banker;
